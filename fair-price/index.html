@@ -196,7 +196,7 @@
 
   var cat = "other";
   $("cat").innerHTML = Object.keys(CATS).map(function (k) { return '<button class="chip" aria-pressed="' + (k === "other" ? "false" : "false") + '" data-k="' + k + '">' + esc(CATS[k].label) + "</button>"; }).join("");
-  $("cat").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; [].forEach.call($("cat").children, function (c) { c.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); cat = b.dataset.k; });
+  $("cat").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; [].forEach.call($("cat").children, function (c) { c.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); sampleActive = false; cat = b.dataset.k; });
 
   function scan(text) { return RULES.filter(function (r) { return r.re.test(text); }); }
 
