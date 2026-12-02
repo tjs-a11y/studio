@@ -76,6 +76,7 @@ if(freight.indexOf(slug)>=0){
  L('Genius Switch Original','/offers/','Review the focus and planning buyer guide.')
  ]));
 }else if(kitchen.indexOf(slug)>=0){
+  card(ui.books,[L('Plant Based Diet Recipes Book','https://books2read.com/u/m0BxMV','Optional cookbook with everyday plant-based recipes. General recipes, not dietary or medical advice; retailer options and availability vary.')],'Optional cookbook; general recipes, not dietary or medical advice.');
   card(ui.more,[L('Quickwell Plus','/plus/','Unlock eligible everyday tools and kitchen features.')]);
 }else if(everyday.indexOf(slug)>=0){
  card(ui.tools,rotate(dailyTools,everyday.indexOf(slug),4),'Helpful tools for everyday routines and planning.');
