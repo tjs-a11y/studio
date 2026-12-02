@@ -1,7 +1,6 @@
-// "Also from Quickwell": one small cross-link strip, the same markup on every consumer tool page.
-// Each page holds a marker pair; this script writes the strip between them, linking the other consumer tools plus
-// Quickwell Plus, each with ?ref=xlink-<from> so we can count which tool sends visitors to which.
-// Plain HTML (works without JavaScript and under every page's CSP); each page styles .qw-also with its own colours.
+// "Also from Quickwell": a small cross-link strip on non-priority consumer tools.
+// Bill Radar, Fair Price, Dinner and Rate Con use contextual cross-sells only after a real result;
+// they must not display a pre-result strip. The remaining pages keep plain HTML links under their CSP.
 //   node scripts/xlinks.mjs          rewrite the strips
 //   node scripts/xlinks.mjs --check  exit 1 if any page's strip is missing or out of date
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -32,6 +31,9 @@ export const TOOLS = [
 ];
 export const PLUS = { id: 'plus', name: 'Quickwell Plus', text: 'One subscription for every everyday tool' };
 
+export const RESULT_GATED_TOOLS = new Set(['bill-radar', 'fair-price', 'dinner', 'rate-con-checker']);
+export const STRIP_TOOLS = TOOLS.filter((tool) => !RESULT_GATED_TOOLS.has(tool.id));
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function strip(from) {
   const links = [...TOOLS.filter((t) => t.id !== from), PLUS]
@@ -41,7 +43,7 @@ export function strip(from) {
 const RE = (id) => new RegExp(`<!-- xlinks:${id} -->[\\s\\S]*?<!-- /xlinks -->`);
 
 export function stale() {
-  return TOOLS.filter((t) => { const h = readFileSync(join(root, t.page), 'utf8'); return !h.includes(strip(t.id)); }).map((t) => t.page);
+  return STRIP_TOOLS.filter((t) => { const h = readFileSync(join(root, t.page), 'utf8'); return !h.includes(strip(t.id)); }).map((t) => t.page);
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
@@ -51,7 +53,7 @@ if (isMain) {
     if (s.length) { console.error(`out of date: ${s.join(', ')} (run node scripts/xlinks.mjs)`); process.exit(1); }
     console.log('xlinks up to date');
   } else {
-    for (const t of TOOLS) {
+    for (const t of STRIP_TOOLS) {
       const f = join(root, t.page); const h = readFileSync(f, 'utf8');
       if (!RE(t.id).test(h)) throw new Error(`${t.page}: add <!-- xlinks:${t.id} --><!-- /xlinks --> where the strip goes`);
       writeFileSync(f, h.replace(RE(t.id), strip(t.id)));
