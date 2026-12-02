@@ -23,15 +23,16 @@ test('cross-sell sections are dismissible, keyboard reachable and measured with 
   assert.doesNotThrow(() => new vm.Script(crossSell));
 });
 
-test('Dinner omits cookbook cross-sell until an approved retailer destination is verified', () => {
+test('Dinner uses only the approved Plant Based Diet Recipes Book retailer destination', () => {
   const start = crossSell.indexOf("}else if(kitchen.indexOf(slug)>=0){");
   const end = crossSell.indexOf("}else if(everyday.indexOf(slug)>=0){", start);
   const branch = crossSell.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.equal(branch.includes('ui.books'), false);
-  assert.equal(branch.includes('Plant Based Diet Recipes Book'), false);
-  assert.equal(branch.includes('books2read.com'), false);
-  assert.equal(crossSell.includes('m0BxMV'), false);
+  assert.ok(branch.includes('Plant Based Diet Recipes Book'));
+  assert.ok(branch.includes('https://books2read.com/u/m0BxMV'));
+  assert.match(branch, /General recipes, not dietary or medical advice/);
+  assert.equal(branch.includes('Mediterranean Diet Recipes Book'), false);
+  assert.equal(branch.includes('Gatherloom'), false);
 });
 test('Bill Radar and Fair Price keep crypto reading optional and unrelated to the core task', () => {
   const start = crossSell.indexOf("}else if(slug==='bill-radar'||slug==='fair-price'){");
