@@ -56,3 +56,10 @@ test('Rate Con Checker cross-sells only freight software and removes unrelated b
   assert.ok(branch.includes('no driver recruitment or dispatch links'));
   assert.ok(!branch.includes('Mindset Mastery'));
 });
+
+const billRadar = readFileSync(root + '/bill-radar/index.html', 'utf8');
+
+test('Bill Radar has no pre-result related-tool cross-sell block', () => {
+  assert.equal(billRadar.includes('<nav class="qw-also"'), false);
+  assert.ok(crossSell.includes("var resultGated=['bill-radar','fair-price','dinner','rate-con-checker']"));
+});
