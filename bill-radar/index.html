@@ -93,11 +93,11 @@
       <div class="row">
         <div>
           <label for="kwh">Average monthly use <span class="hint">(kWh — it's on your bill)</span></label>
-          <input id="kwh" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 1000">
+          <input id="kwh" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 1000" aria-describedby="inputError">
         </div>
         <div>
           <label for="rate">Your rate <span class="hint">(¢ per kWh)</span></label>
-          <input id="rate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 14.5">
+          <input id="rate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 14.5" aria-describedby="inputError">
         </div>
       </div>
       <p class="muted" style="margin:10px 0 0">Not sure of the rate? Divide last month's total $ by the kWh used (both on the bill), then move the decimal: $150 ÷ 1000 kWh = $0.15 = <b>15¢</b>.</p>
@@ -115,13 +115,14 @@
 
       <button type="button" class="sample" id="sampleBtn">Try a sample forecast</button>
       <button class="go" id="run">Show my forecast</button>
+      <p id="inputError" class="muted" role="alert" aria-live="assertive" hidden></p>
       <p class="muted" style="margin:8px 0 0">The sample uses illustrative values, not your utility&#39;s actual rate or a bill prediction.</p>
     </div>
 
     <div id="out" hidden>
       <div class="headline" style="margin-top:20px">
         <span class="pill" id="estimateLabel">Estimate</span>
-        <div class="big" id="next12"></div>
+        <div class="big" id="next12" aria-live="polite" aria-atomic="true"></div>
         <div id="deltaLine"></div>
       </div>
       <div class="rolloff" id="rolloff" hidden></div>
@@ -166,9 +167,7 @@
     <p class="muted">Plain-English background, with public sources: <a href="/learn/power-bills/when-a-fixed-rate-plan-ends/">what happens when your fixed rate ends</a> (and why the roll-off usually costs more), and <a href="/learn/power-bills/average-electricity-price-2026/">the average U.S. electricity price in 2026</a> — so you can tell whether your own rate is high.</p>
   </section>
 
-  <!-- xlinks:bill-radar -->
-<nav class="qw-also" aria-label="Also from Quickwell"><p>Also from Quickwell</p><ul><li><a href="/dinner/?ref=xlink-bill-radar"><b>What's for Dinner?</b><span>Dinners from what you already have in the fridge</span></a></li><li><a href="/copycat/?ref=xlink-bill-radar"><b>Copycat Kitchen</b><span>Rebuild a restaurant dish at home, with the trick behind it</span></a></li><li><a href="/kitchen/?ref=xlink-bill-radar"><b>Weekly Kitchen</b><span>Plan a week of dinners from your saved pantry</span></a></li><li><a href="/fair-price/?ref=xlink-bill-radar"><b>Fair Price</b><span>Is this quote fair? Spot the padding before you pay</span></a></li><li><a href="/proof/?ref=xlink-bill-radar"><b>Proof</b><span>Timestamp and fingerprint a photo for a dispute</span></a></li><li><a href="/keep-the-receipt/?ref=xlink-bill-radar"><b>Keep the Receipt</b><span>Never miss a return window or a warranty again</span></a></li><li><a href="/double-dose/?ref=xlink-bill-radar"><b>Double Dose</b><span>Catch two medicines that share an active ingredient</span></a></li><li><a href="/before-you-sign/?ref=xlink-bill-radar"><b>Before You Sign</b><span>Spot the costly clauses in any contract before you sign</span></a></li><li><a href="/roadside-sos/?ref=xlink-bill-radar"><b>Roadside Medical SOS Kit</b><span>A glovebox medical card and your phone's real SOS, for the road</span></a></li><li><a href="/saver/?ref=xlink-bill-radar"><b>Quickwell Saver</b><span>Find and stop the money leaks in your bank export</span></a></li><li><a href="/pilot/?ref=xlink-bill-radar"><b>Quickwell Pilot</b><span>What every letter and bill needs from you, by when</span></a></li><li><a href="/shield/?ref=xlink-bill-radar"><b>Quickwell Shield</b><span>Is this message a scam? See the warning signs</span></a></li><li><a href="/footsure/?ref=xlink-bill-radar"><b>Footsure</b><span>The CDC's strength and balance tests at home</span></a></li><li><a href="/play/?ref=xlink-bill-radar"><b>Quickwell Play</b><span>Three free daily brain games</span></a></li><li><a href="/spare-key/?ref=xlink-bill-radar"><b>Spare Key</b><span>A lost-phone plan for your accounts</span></a></li><li><a href="/commodities/?ref=xlink-bill-radar"><b>Commodity Desk</b><span>Commodity prices from official sources</span></a></li><li><a href="/plus/?ref=xlink-bill-radar"><b>Quickwell Plus</b><span>One subscription for every everyday tool</span></a></li></ul></nav>
-<!-- /xlinks -->
+  <!-- Related tools are offered only after a completed result by /js/cross-sell.js. -->
 
   <style>.qw-decision{border:1px solid var(--line,#dce9e3);border-radius:14px;padding:18px;margin:24px 0;background:var(--card,#fff);color:var(--ink,inherit)}.qw-decision h2{margin:0 0 8px;font-size:1.18rem}.qw-decision p{margin:8px 0}.qw-decision ul{padding-left:20px}.qw-decision li{margin:6px 0}.qw-decision .qw-action{display:inline-block;margin:8px 0;padding:10px 15px;border-radius:9px;background:var(--accent,#176b58);color:#fff;text-decoration:none;font-weight:750}.qw-decision .qw-limit{font-size:.86rem;color:var(--muted,#5d6470)}</style>
 <section class="qw-decision" aria-label="Decision support and next step">
@@ -210,9 +209,38 @@
     catch(x){ if(btn){btn.textContent="Copy this link: "+SHARE_URL;} }
   }
   var money=function(n){return '$'+Math.round(n).toLocaleString('en-US');};
+  var sampleActive=false;
+  var requiredInputs=[$('kwh'),$('rate')], inputError=$('inputError');
+  function validateRequiredInputs(show){
+    var invalid=requiredInputs.filter(function(input){return !(parseFloat(input.value)>0);});
+    if(!invalid.length){
+      inputError.hidden=true; inputError.textContent='';
+      requiredInputs.forEach(function(input){input.removeAttribute('aria-invalid');});
+      return true;
+    }
+    if(show || !inputError.hidden){
+      inputError.hidden=false;
+      inputError.textContent=invalid.length===2
+        ? 'Enter a positive monthly kWh amount and a positive rate in cents per kWh.'
+        : invalid[0].id==='kwh'
+          ? 'Enter a positive monthly kWh amount.'
+          : 'Enter a positive rate in cents per kWh.';
+      requiredInputs.forEach(function(input){
+        if(invalid.indexOf(input)>=0) input.setAttribute('aria-invalid','true');
+        else input.removeAttribute('aria-invalid');
+      });
+    }
+    return false;
+  }
+  requiredInputs.forEach(function(input){input.addEventListener('input',function(){validateRequiredInputs(false);});});
   function run(isDemo){
+    var demo=!!isDemo||sampleActive;
     var kwh=parseFloat($('kwh').value), rate=parseFloat($('rate').value);
-    if(!(kwh>0)||!(rate>0)){ alert('Enter your monthly kWh and your rate in ¢ per kWh.'); return; }
+    if(!validateRequiredInputs(true)){
+      var firstInvalid=requiredInputs.filter(function(input){return !(parseFloat(input.value)>0);})[0];
+      if(firstInvalid) firstInvalid.focus();
+      return;
+    }
     var chg=(parseFloat($('chg').value)||0)/100, bump=(parseFloat($('bump').value)||0)/100;
     var endVal=$('end').value; // YYYY-MM or ''
     var now=new Date(); now.setDate(1);
@@ -250,12 +278,20 @@
     $('out').hidden=false;
     $('out').scrollIntoView({behavior:'smooth',block:'start'});
     // Only fixed tool and event labels are counted; kWh, rates and dates stay on this device.
-    countEvent(isDemo?'demo':'tool_completed');
+    countEvent(demo?'demo':'tool_completed');
   }
   // Anonymous tool-open counter; no page URL, visitor identifier or input data is sent.
   countEvent('open');
 
+  ['kwh','rate','end','chg','bump'].forEach(function(id){
+    var el=$(id);
+    if(el){
+      el.addEventListener('input',function(){sampleActive=false;});
+      el.addEventListener('change',function(){sampleActive=false;});
+    }
+  });
   $('sampleBtn').addEventListener('click',function(){
+    sampleActive=true;
     var sampleEnd=new Date(); sampleEnd.setDate(1); sampleEnd.setMonth(sampleEnd.getMonth()+3);
     $('kwh').value='1000'; $('rate').value='14.5';
     $('end').value=sampleEnd.getFullYear()+'-'+('0'+(sampleEnd.getMonth()+1)).slice(-2);
